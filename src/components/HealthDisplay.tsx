@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CustomCounter } from '../modules/player/types';
 import { PlayerCounterModal } from './PlayerCounterModal';
 import styles from './HealthDisplay.module.css';
+import * as Sentry from '@sentry/react';
 
 interface HealthDisplayProps {
   label: string;
@@ -70,6 +71,23 @@ export const HealthDisplay: React.FC<HealthDisplayProps> = ({
       }));
     }
   };
+  function ErrorButton() {
+    return (
+      <button
+        onClick={() => {
+          // Send a log before throwing the error
+          Sentry.logger.info('User triggered test error', {
+            action: 'test_error_button_click',
+          });
+          // Send a test metric before throwing the error
+          Sentry.metrics.count('test_counter', 1);
+          throw new Error('This is your first error!');
+        }}
+      >
+        Break the world
+      </button>
+    );
+  }
 
   const handleMouseLeave = () => {
     setIsHovered(false);
@@ -170,6 +188,8 @@ export const HealthDisplay: React.FC<HealthDisplayProps> = ({
         )}
       </div>
 
+
+      <ErrorButton></ErrorButton>
       {showModal && (
         <PlayerCounterModal
           onAdd={handleAddCounter}
